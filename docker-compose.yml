@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: invoice_db
+    environment:
+      POSTGRES_USER: invoiceuser
+      POSTGRES_PASSWORD: invoicepass
+      POSTGRES_DB: invoicedb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoiceuser -d invoicedb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: invoice_app
+    ports:
+      - "8501:8501"
+    environment:
+      DATABASE_URL: postgresql://invoiceuser:invoicepass@db:5432/invoicedb
+      GLINER_MODEL: urchade/gliner_medium-v2.1
+      UPLOAD_DIR: /app/uploads
+      LOG_LEVEL: INFO
+      PYTHONPATH: /app
+    volumes:
+      - ./uploads:/app/uploads
+      - ./app:/app/app        # Hot reload in dev
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      streamlit run app/main.py
+      --server.port=8501
+      --server.address=0.0.0.0
+      --server.headless=true
+      --server.fileWatcherType=poll
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: invoice_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@invoice.example
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

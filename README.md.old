@@ -1,0 +1,81 @@
+# 🧾 Invoice Analytics Platform
+
+Intelligent invoice parsing + analytics using **Docling**, **GLiNER**, **PostgreSQL**, and **Streamlit**.
+
+## Quick Start (Docker)
+
+```bash
+# Clone / enter project
+cd invoice-platform
+
+# Start everything
+docker compose up --build
+
+# Open browser:
+# App:      http://localhost:8501
+# pgAdmin:  http://localhost:5050  (admin@invoice.local / admin123)
+```
+
+## Local Development (no Docker)
+
+```bash
+# 1. Start PostgreSQL (Docker only for DB)
+docker compose up db -d
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. Configure env
+cp .env.example .env
+# Edit DATABASE_URL to point to localhost
+
+# 4. Run app
+streamlit run app/main.py
+```
+
+## Run Tests
+
+```bash
+python -m pytest tests/ -v
+```
+
+## Project Structure
+
+```
+app/
+├── main.py              # Streamlit entry point
+├── config/settings.py   # Environment config
+├── parsers/             # Docling PDF parser
+├── extractors/          # GLiNER NLP extractor
+├── services/            # Pipeline orchestrator
+├── repositories/        # Database CRUD
+├── models/              # SQLAlchemy ORM
+├── schemas/             # Pydantic schemas
+├── charts/              # Plotly chart functions
+├── ui/pages/            # Streamlit pages
+└── utils/               # Helpers
+```
+
+## Pages
+
+| Page | URL Path | Description |
+|------|----------|-------------|
+| Upload Invoice | `/` | Upload PDF/image, trigger pipeline |
+| Dashboard | Dashboard | 10+ Plotly analytics charts |
+| Invoice Explorer | Explorer | Search/filter all invoices |
+| Invoice Viewer | Viewer | Detailed single invoice view |
+| Processing Logs | Logs | Pipeline event history |
+
+## Dashboard Charts
+
+- 💰 Total Spend by Vendor (horizontal bar)
+- 🌳 Vendor Spend Treemap
+- 📊 Invoice Volume by Vendor (donut)
+- 📈 Monthly Invoice Volume & Spend (dual-axis)
+- 📊 Cumulative Spend Over Time (area)
+- 📅 Daily Processing Volume (bar)
+- 💵 Invoice Amount Distribution (histogram)
+- ⚙️ Processing Success Rate (donut)
+- 🎯 Extraction Confidence Scores (box plot)
+- ⚠️ Missing Fields Frequency (bar)
+- 📋 Avg. Extraction Quality Score (gauge)
